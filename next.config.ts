@@ -26,6 +26,10 @@ const nextConfig: NextConfig = {
         source: '/guide/les-7y',
         destination: '/guide/les-7y.html',
       },
+      {
+        source: '/guide/mon-bilan-2026',
+        destination: '/guide/mon-bilan-2026.html',
+      },
     ]
   },
   async redirects() {
