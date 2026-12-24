@@ -162,23 +162,30 @@ function ApprocheCheckBullet() {
   )
 }
 
-type MeetTrainerCard = {_key?: string; label?: string; body?: string}
-type OfferingPillar = {_key?: string; title?: string; description?: string}
-type FaqItem = { _id: string; question?: string; answer?: unknown }
+type PortableTextValue = TypedObject[]
+type MeetTrainerCard = {_key?: string; label?: string; body?: PortableTextValue}
+type OfferingPillar = {_key?: string; title?: string; description?: PortableTextValue}
+type AfterCallStep = {_key?: string; title?: string; description?: PortableTextValue}
+/** Empty Studio fields come back from Sanity as `null`. */
+type FaqItem = { _id: string; question?: string | null; answer?: unknown }
 type Collaborator = {
   _id: string
-  name?: string
-  description?: string
-  website?: string
-  featured?: boolean
+  name?: string | null
+  description?: string | null
+  website?: string | null
+  featured?: boolean | null
   logo?: {
     asset?: unknown
     alt?: string
-  }
+  } | null
 }
-type PortableTextValue = TypedObject[]
 type SledListItem = { _key?: string; text?: PortableTextValue }
-type ReviewItem = { _key?: string; name?: string; rating?: number; excerpt?: string }
+type ReviewItem = {
+  _key?: string
+  name?: string | null
+  rating?: number | null
+  excerpt?: string | null
+}
 type OfferingAppScreen = {
   _key?: string
   caption?: string
@@ -554,7 +561,7 @@ export default async function Home() {
             </section>
 
             <MeetTrainerSection
-              kicker={homePage?.meetTrainerKicker}
+              kicker={homePage?.meetTrainerKicker ?? undefined}
               imageSrc={meetTrainerImageSrc}
               imageAlt={homePage?.meetTrainerImage?.alt ?? "Portrait souriant d'Éliane Larre"}
               cards={
@@ -563,7 +570,7 @@ export default async function Home() {
                   : undefined
               }
               quote={homePage?.meetTrainerQuote}
-              ctaLabel={homePage?.meetTrainerCtaLabel}
+              ctaLabel={homePage?.meetTrainerCtaLabel ?? undefined}
               ctaUrl={meetTrainerCtaUrl}
             />
 
@@ -631,7 +638,7 @@ export default async function Home() {
               intro={homePage?.afterCallIntro}
               steps={
                 Array.isArray(homePage?.afterCallSteps)
-                  ? (homePage.afterCallSteps as Array<{title?: string; description?: string}>)
+                  ? (homePage.afterCallSteps as AfterCallStep[])
                   : undefined
               }
               ctaLabel={homePage?.afterCallCtaLabel}
@@ -758,7 +765,7 @@ export default async function Home() {
                     __html: safeJsonLd({
                       '@context': 'https://schema.org',
                       '@type': 'FAQPage',
-                      mainEntity: faqs.map((faq: { question?: string; answer?: unknown }) => ({
+                      mainEntity: faqs.map((faq: FaqItem) => ({
                         '@type': 'Question',
                         name: faq.question,
                         acceptedAnswer: {

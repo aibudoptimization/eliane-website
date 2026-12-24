@@ -1,5 +1,7 @@
+import {defineQuery} from 'next-sanity'
+
 /** Inner projection for portable-text blocks (links). */
-const ptInner = String.raw`
+const ptInner = `
   ...,
   markDefs[]{
     ...,
@@ -11,11 +13,10 @@ const ptInner = String.raw`
 `
 
 /** `field` must be an array of blocks or null — coalesce avoids GROQ errors on null. */
-function ptArray(field: string): string {
-  return `coalesce(${field}, [])[]{${ptInner}}`
-}
+const ptArray = <const Field extends string>(field: Field) =>
+  `coalesce(${field}, [])[]{${ptInner}}` as const
 
-export const HOMEPAGE_QUERY = `*[_type == "homePage"][0]{
+export const HOMEPAGE_QUERY = defineQuery(`*[_type == "homePage"][0]{
   heroKicker,
   "heroHeadline": ${ptArray('heroHeadline')},
   "heroSubheadline": ${ptArray('heroSubheadline')},
@@ -111,9 +112,9 @@ export const HOMEPAGE_QUERY = `*[_type == "homePage"][0]{
   "faqSubheadline": ${ptArray('faqSubheadline')},
   collaboratorsHeadline,
   collaboratorsIntro
-}`
+}`)
 
-export const COLLABORATORS_QUERY = `*[_type == "collaborator"]|order(featured desc, order asc, name asc){
+export const COLLABORATORS_QUERY = defineQuery(`*[_type == "collaborator"]|order(featured desc, order asc, name asc){
   _id,
   name,
   description,
@@ -121,16 +122,16 @@ export const COLLABORATORS_QUERY = `*[_type == "collaborator"]|order(featured de
   website,
   featured,
   order
-}`
+}`)
 
-export const FAQS_QUERY = `*[_type == "faq"] | order(order asc){
+export const FAQS_QUERY = defineQuery(`*[_type == "faq"] | order(order asc){
   _id,
   question,
   answer,
   order
-}`
+}`)
 
-export const SITE_SETTINGS_QUERY = `*[_type == "siteSettings"][0]{
+export const SITE_SETTINGS_QUERY = defineQuery(`*[_type == "siteSettings"][0]{
   contactEmail,
   instagramUrl,
   metaTitle,
@@ -139,4 +140,4 @@ export const SITE_SETTINGS_QUERY = `*[_type == "siteSettings"][0]{
   quoteItalicColor,
   favicon { ..., "asset": asset-> },
   ogImage { ..., "asset": asset-> }
-}`
+}`)

@@ -54,6 +54,8 @@ export default function SiteChrome() {
 
         <nav className="nav-pill nav-pill--links" aria-label="Navigation principale">
           {NAV_ITEMS.map((item) => (
+            // Plain anchors on purpose: the browser handles the smooth scroll to the section.
+            // eslint-disable-next-line @next/next/no-html-link-for-pages
             <a key={item.href} href={item.href} data-section={item.section}>
               {item.label}
             </a>

@@ -10,6 +10,7 @@ import LeadForm from "./components/LeadForm";
 import SiteChrome from "./components/SiteChrome";
 import SiteFooter from "./components/SiteFooter";
 import { sanityFetch, SanityLive } from "@/sanity/live";
+import { updateLiveContent } from "@/sanity/liveAction";
 import { SITE_SETTINGS_QUERY } from "@/sanity/queries";
 import { urlFor } from "@/sanity/imageUrl";
 import { siteIconsMetadata } from "@/lib/site-icons";
@@ -45,8 +46,8 @@ export async function generateMetadata(): Promise<Metadata> {
     (siteSettings?.metaDescription as string | undefined)?.trim() || DEFAULT_META_DESCRIPTION;
 
   const sanityOgImageUrl =
-    (siteSettings?.ogImage as { asset?: unknown } | undefined)?.asset != null
-      ? urlFor(siteSettings.ogImage as Parameters<typeof urlFor>[0])
+    siteSettings?.ogImage?.asset != null
+      ? urlFor(siteSettings.ogImage)
           .width(1200)
           .height(630)
           .url()
@@ -135,7 +136,7 @@ export default async function RootLayout({
         <CookieConsent />
         <IntroPhotoDock />
         <LeadForm />
-        <SanityLive />
+        <SanityLive action={updateLiveContent} />
         {isDraftMode && <VisualEditing />}
       </body>
     </html>

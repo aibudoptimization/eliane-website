@@ -42,3 +42,6 @@ next-env.d.ts
 
 # claude code (per-machine permissions; launch.json is shared)
 .claude/settings.local.json
+
+# sanity typegen (intermediate file, rebuilt by `npm run typegen`)
+sanity/schema.json
